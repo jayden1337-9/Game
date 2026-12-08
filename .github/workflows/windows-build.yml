@@ -33,7 +33,7 @@ jobs:
           projectPath: unity
           unityVersion: 2022.3.50f1
           targetPlatform: StandaloneWindows64
-          buildMethod: ForgottenWorld.Editor.BuildWindows
+          buildMethod: UNTAMED.Editor.BuildWindows
           allowDirtyBuild: true
       - name: Package game and server source
         run: |
@@ -43,10 +43,10 @@ jobs:
           cp -R server release/server
           rm -rf release/server/tests release/server/__pycache__
           cd release
-          zip -r ../ForgottenWorld-Windows.zip .
+          zip -r ../UNTAMED-Windows.zip .
       - uses: actions/upload-artifact@v4
         with:
-          name: ForgottenWorld-Windows-ZIP
+          name: UNTAMED-Windows-ZIP
           path: ForgottenWorld-Windows.zip
           if-no-files-found: error
           retention-days: 30
