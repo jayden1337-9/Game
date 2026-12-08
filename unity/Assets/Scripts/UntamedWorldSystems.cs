@@ -16,7 +16,6 @@ namespace Untamed
         bool craftPanel;
         string notice = "Explore to discover new biomes, ponds and cave entrances.";
         GUIStyle heading, body, action;
-        int craftedTools;
         const float CycleLength = 480f;
 
         void Start()
@@ -220,11 +219,14 @@ namespace Untamed
             GUI.Label(new Rect(w * .26f, Screen.height * .24f, w * .48f, 34), "FIELD CRAFTING", heading);
             GUI.Label(new Rect(w * .26f, Screen.height * .32f, w * .48f, 58),
                 "Crafting prototypes are available here. Gather wood and stone in the world to unlock better equipment in the next progression pass.", body);
-            GUI.Label(new Rect(w * .26f, Screen.height * .45f, w * .48f, 28), "Crafted field tools: " + craftedTools, body);
+            GUI.Label(new Rect(w * .26f, Screen.height * .45f, w * .48f, 28), "Recipe: 3 wood + 2 stone + 1 fibre", body);
             if (GUI.Button(new Rect(w * .26f, Screen.height * .55f, w * .2f, 48), "CRAFT FIELD KIT", action))
             {
-                craftedTools++;
-                notice = "Field kit crafted. Tool progression is being expanded.";
+                UntamedGame game = FindObjectOfType<UntamedGame>();
+                if (game != null && game.TryCraftFieldKit())
+                    notice = "Field kit crafted. Mining reach improved.";
+                else
+                    notice = "Not enough materials yet. Mine wood, stone and leaves.";
             }
             if (GUI.Button(new Rect(w * .51f, Screen.height * .55f, w * .2f, 48), "CLOSE", action)) craftPanel = false;
             GUI.Label(new Rect(w * .26f, Screen.height * .66f, w * .48f, 36), notice, body);
