@@ -16,11 +16,12 @@ namespace Untamed
         static readonly Color Wood = new Color(0.34f, 0.22f, 0.12f);
         static readonly Color Leaves = new Color(0.16f, 0.34f, 0.17f);
 
-        sealed class SaveData { public float x, y, z; public List<BlockSave> removed = new List<BlockSave>(); public List<BlockSave> placed = new List<BlockSave>(); }
+        sealed class SaveData { public float x, y, z; public int wood, stone, dirtCount, fiber; public List<BlockSave> removed = new List<BlockSave>(); public List<BlockSave> placed = new List<BlockSave>(); }
         [Serializable] sealed class BlockSave { public int x, y, z; public string kind; }
         sealed class BlockInfo { public GameObject go; public string kind; }
 
         readonly Dictionary<Vector3Int, BlockInfo> blocks = new Dictionary<Vector3Int, BlockInfo>();
+        readonly Dictionary<string, Material> materialCache = new Dictionary<string, Material>();
         readonly HashSet<Vector2Int> loadedChunks = new HashSet<Vector2Int>();
         readonly HashSet<Vector3Int> removedBlocks = new HashSet<Vector3Int>();
         readonly Dictionary<Vector3Int, string> placedBlocks = new Dictionary<Vector3Int, string>();
@@ -259,10 +260,14 @@ namespace Untamed
 
         Material MakeMaterial(Color color)
         {
+            string key = ColorUtility.ToHtmlStringRGBA(color);
+            Material cached;
+            if (materialCache.TryGetValue(key, out cached)) return cached;
             Shader shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
             var material = new Material(shader);
             material.color = color;
+            materialCache[key] = material;
             return material;
         }
 
@@ -343,7 +348,7 @@ namespace Untamed
         {
             try
             {
-                var data = new SaveData { x = player.position.x, y = player.position.y, z = player.position.z };
+                var data = new SaveData { x = player.position.x, y = player.position.y, z = player.position.z, wood = wood, stone = stone, dirtCount = dirtCount, fiber = fiber };
                 foreach (var p in removedBlocks) data.removed.Add(new BlockSave { x = p.x, y = p.y, z = p.z, kind = "removed" });
                 foreach (var e in placedBlocks) data.placed.Add(new BlockSave { x = e.Key.x, y = e.Key.y, z = e.Key.z, kind = e.Value });
                 File.WriteAllText(savePath, JsonUtility.ToJson(data));
@@ -360,6 +365,7 @@ namespace Untamed
                 if (data == null) return;
                 if (data.removed != null) foreach (var b in data.removed) removedBlocks.Add(new Vector3Int(b.x, b.y, b.z));
                 if (data.placed != null) foreach (var b in data.placed) placedBlocks[new Vector3Int(b.x, b.y, b.z)] = b.kind;
+                wood = data.wood; stone = data.stone; dirtCount = data.dirtCount; fiber = data.fiber;
                 savedPosition = new Vector3(data.x, data.y, data.z);
                 hasSavedPosition = true;
             }
