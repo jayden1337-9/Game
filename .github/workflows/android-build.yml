@@ -1,0 +1,41 @@
+name: UNTAMED Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "unity/**"
+      - ".github/workflows/android-build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: untamed-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build UNTAMED
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: unity
+          unityVersion: 2022.3.50f1
+          targetPlatform: Android
+          buildMethod: UNTAMED.Editor.BuildAndroid.Build
+          allowDirtyBuild: true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNTAMED-Android-APK
+          path: unity/Build/Android/UNTAMED.apk
+          if-no-files-found: error
+          retention-days: 30
