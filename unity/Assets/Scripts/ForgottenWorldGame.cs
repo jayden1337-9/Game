@@ -42,9 +42,11 @@ namespace Untamed
         static void StartGame()
         {
             if (FindObjectOfType<UntamedGame>() == null)
+            {
                 var runtime = new GameObject("UNTAMED Runtime");
-            runtime.AddComponent<UntamedGame>();
-            runtime.AddComponent<UntamedWorldSystems>();
+                runtime.AddComponent<UntamedGame>();
+                runtime.AddComponent<UntamedWorldSystems>();
+            }
         }
 
         void Awake()
@@ -268,7 +270,23 @@ namespace Untamed
             Shader shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
             var material = new Material(shader);
-            material.color = color;
+            var texture = new Texture2D(16, 16, TextureFormat.RGBA32, false);
+            texture.name = "UNTAMED procedural block texture";
+            texture.wrapMode = TextureWrapMode.Repeat;
+            texture.filterMode = FilterMode.Point;
+            var random = new System.Random(key.GetHashCode());
+            for (int y = 0; y < 16; y++)
+                for (int x = 0; x < 16; x++)
+                {
+                    float shade = 0.82f + (float)random.NextDouble() * 0.34f;
+                    texture.SetPixel(x, y, new Color(
+                        Mathf.Clamp01(color.r * shade),
+                        Mathf.Clamp01(color.g * shade),
+                        Mathf.Clamp01(color.b * shade), 1f));
+                }
+            texture.Apply(false, true);
+            material.mainTexture = texture;
+            material.color = Color.white;
             materialCache[key] = material;
             return material;
         }
