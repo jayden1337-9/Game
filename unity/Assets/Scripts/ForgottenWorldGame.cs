@@ -42,7 +42,9 @@ namespace Untamed
         static void StartGame()
         {
             if (FindObjectOfType<UntamedGame>() == null)
-                new GameObject("UNTAMED Runtime").AddComponent<UntamedGame>();
+                var runtime = new GameObject("UNTAMED Runtime");
+            runtime.AddComponent<UntamedGame>();
+            runtime.AddComponent<UntamedWorldSystems>();
         }
 
         void Awake()
