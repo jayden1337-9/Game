@@ -32,7 +32,7 @@ namespace UNTAMED.Editor
             PlayerSettings.applicationIdentifier = "com.jayden1337.untamed";
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.Android.bundleVersionCode = 1;
-            PlayerSettings.Android.minSdkVersion = Android最低();
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.useCustomKeystore = false;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
@@ -41,8 +41,6 @@ namespace UNTAMED.Editor
             EditorUserBuildSettings.androidBuildType = AndroidBuildType.Debug;
         }
 
-        static Android最低() { return Android最低Api(); }
-        static AndroidSdkVersions Android最低Api() { return AndroidSdkVersions.AndroidApiLevel23; }
     }
 
     public static class BuildWindows
