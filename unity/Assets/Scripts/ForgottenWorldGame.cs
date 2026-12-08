@@ -323,7 +323,7 @@ namespace Untamed
         {
             if (inventoryOpen) return;
             RaycastHit hit;
-            if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward, out hit, Reach))
+            if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward, out hit, Reach + toolKits * 0.35f))
             {
                 Vector3Int p = Vector3Int.RoundToInt(hit.collider.transform.position);
                 BlockInfo info;
@@ -362,7 +362,23 @@ namespace Untamed
         }
 
         int wood, stone, dirtCount, fiber;
+        int toolKits;
         string selectedBlock = "wood";
+
+        public bool TryCraftFieldKit()
+        {
+            if (wood < 3 || stone < 2 || fiber < 1)
+            {
+                message = "Need 3 wood, 2 stone and 1 fibre to craft a field kit.";
+                return false;
+            }
+            wood -= 3;
+            stone -= 2;
+            fiber -= 1;
+            toolKits++;
+            message = "Field kit crafted. Mining reach improved.";
+            return true;
+        }
 
         void SaveWorld()
         {
